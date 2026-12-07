@@ -1,0 +1,9 @@
+.env
+secrets.robot
+venv/
+__pycache__/
+*.pyc
+*.db
+output.xml
+log.html
+report.html
