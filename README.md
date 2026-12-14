@@ -7,8 +7,7 @@ IT-TESTQUA31 Final Project. A system for the Barangay Hall of Barangay Babag, La
 |Full name|GitHub username|Role|
 |-|-|-|
 |Christian Braudy G. Albia|Braudy-Albia|Test Lead, Developer, Automation Tester|
-|Joseph Vincent Dabatos|Jv Dabatos|Manual and Non-Functional Tester,|
-
+|Joseph Vincent Dabatos|J-dabs|Manual and Nonfunctional Tester|
 ## How to run the app
 
 1. Install Python 3.14 and Git, then clone this repository.
