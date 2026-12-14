@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ row['reference_no'] }} | Barangay Certificate Request System{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Edit Request {{ row['reference_no'] }}</h1>
+  {% if errors %}<p class="error-box" role="alert" id="form-error">Please fix the errors below. Nothing was saved.</p>{% endif %}
+  <form method="post" novalidate>
+    {% include "_request_fields.html" %}
+    <div class="actions">
+      <button type="submit" id="save-request">Save Changes</button>
+      <a class="button secondary" href="{{ url_for('secretary_home') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

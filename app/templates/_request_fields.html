@@ -1,0 +1,36 @@
+<label for="document_type">Document type <span aria-hidden="true">*</span></label>
+<select id="document_type" name="document_type" required aria-describedby="fee-note">
+  <option value="">Choose a document</option>
+  {% for d in document_types %}
+  <option value="{{ d }}" data-fee="{{ fees[d] }}" {% if form.get('document_type') == d %}selected{% endif %}>{{ d }} (PHP {{ fees[d] }})</option>
+  {% endfor %}
+</select>
+<p class="hint" id="fee-note">Fee: <strong id="fee-preview">PHP {{ fees.get(form.get('document_type'), '') if form.get('document_type') in fees else '-' }}</strong></p>
+{% if errors.document_type %}<p class="field-error" id="error-document_type">{{ errors.document_type }}</p>{% endif %}
+
+<label for="full_name">Full name <span aria-hidden="true">*</span></label>
+<input id="full_name" name="full_name" value="{{ form.get('full_name', '') }}" maxlength="120" required>
+{% if errors.full_name %}<p class="field-error" id="error-full_name">{{ errors.full_name }}</p>{% endif %}
+
+<label for="purok">Purok <span aria-hidden="true">*</span></label>
+<input id="purok" name="purok" value="{{ form.get('purok', '') }}" maxlength="60" required>
+{% if errors.purok %}<p class="field-error" id="error-purok">{{ errors.purok }}</p>{% endif %}
+
+<label for="purpose">Purpose (5 to 200 characters) <span aria-hidden="true">*</span></label>
+<textarea id="purpose" name="purpose" rows="3" maxlength="250" required>{{ form.get('purpose', '') }}</textarea>
+{% if errors.purpose %}<p class="field-error" id="error-purpose">{{ errors.purpose }}</p>{% endif %}
+
+<label for="contact_number">Contact number (09XXXXXXXXX) <span aria-hidden="true">*</span></label>
+<input id="contact_number" name="contact_number" value="{{ form.get('contact_number', '') }}" inputmode="numeric" maxlength="15" required>
+{% if errors.contact_number %}<p class="field-error" id="error-contact_number">{{ errors.contact_number }}</p>{% endif %}
+
+<script>
+  (function () {
+    var select = document.getElementById('document_type');
+    var preview = document.getElementById('fee-preview');
+    select.addEventListener('change', function () {
+      var option = select.options[select.selectedIndex];
+      preview.textContent = option.dataset.fee !== undefined ? 'PHP ' + option.dataset.fee : '-';
+    });
+  })();
+</script>

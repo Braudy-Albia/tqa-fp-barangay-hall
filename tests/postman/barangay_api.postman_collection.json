@@ -1,0 +1,360 @@
+{
+  "info": {
+    "name": "Barangay Certificate Request API",
+    "description": "IT-TESTQUA31 Final Project API tests. Uses the environment file for baseUrl and login details.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "API-00 Log in as resident (setup)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login redirects (302) or loads home (200)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": "Starts a session cookie used by the API requests.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{residentUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{residentPassword}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "API-01 GET existing request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Response is JSON with the same reference\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.reference_no).to.eql(pm.environment.get(\"existingRef\"));",
+              "});",
+              "pm.test(\"Fee matches the document type\", function () {",
+              "    const data = pm.response.json();",
+              "    const fees = {\"Barangay Clearance\": 100, \"Certificate of Residency\": 50, \"Certificate of Indigency\": 0};",
+              "    pm.expect(data.fee).to.eql(fees[data.document_type]);",
+              "});",
+              "pm.test(\"Response time is under 1000 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{existingRef}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{existingRef}}"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "API-02 POST valid clearance request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201 Created\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Reference number has format BRGY-YYYY-NNNN\", function () {",
+              "    pm.expect(pm.response.json().reference_no).to.match(/^BRGY-\\d{4}-\\d{4}$/);",
+              "});",
+              "pm.test(\"Fee is PHP 100 and status is Pending\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.fee).to.eql(100);",
+              "    pm.expect(data.status).to.eql(\"Pending\");",
+              "});",
+              "pm.environment.set(\"newRef\", pm.response.json().reference_no);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"document_type\": \"Barangay Clearance\",\n  \"full_name\": \"Juan Dela Cruz\",\n  \"purok\": \"Purok 2\",\n  \"purpose\": \"Employment requirement\",\n  \"contact_number\": \"09171234567\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-03 GET the new request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Saved data matches what was posted\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.full_name).to.eql(\"Juan Dela Cruz\");",
+              "    pm.expect(data.document_type).to.eql(\"Barangay Clearance\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{newRef}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{newRef}}"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "API-04 POST indigency request is free",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 201 Created\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Indigency fee is PHP 0\", function () { pm.expect(pm.response.json().fee).to.eql(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"document_type\": \"Certificate of Indigency\",\n  \"full_name\": \"Juan Dela Cruz\",\n  \"purok\": \"Purok 2\",\n  \"purpose\": \"Medical assistance\",\n  \"contact_number\": \"09171234567\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-05 POST invalid request (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400 Bad Request\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Errors name the invalid fields\", function () {",
+              "    const fields = pm.response.json().fields;",
+              "    pm.expect(fields).to.have.property(\"purpose\");",
+              "    pm.expect(fields).to.have.property(\"contact_number\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"document_type\": \"Barangay Clearance\",\n  \"full_name\": \"Juan Dela Cruz\",\n  \"purok\": \"Purok 2\",\n  \"purpose\": \"Hi\",\n  \"contact_number\": \"12345\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "API-06 GET unknown reference (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404 Not Found\", function () { pm.response.to.have.status(404); });",
+              "pm.test(\"Error message is returned\", function () { pm.expect(pm.response.json().error).to.eql(\"Request not found\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/BRGY-2026-9999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "BRGY-2026-9999"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "API-07 Log out (setup)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Logout works\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 302]); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/logout",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "logout"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "API-08 GET without login (negative)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 401 when not logged in\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{existingRef}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{existingRef}}"
+          ]
+        },
+        "description": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Release {{ row['reference_no'] }} | Barangay Certificate Request System{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Release {{ row['reference_no'] }}</h1>
+  <p>{{ row['document_type'] }} for {{ row['full_name'] }}</p>
+  {% if errors %}<p class="error-box" role="alert" id="form-error">Please fix the errors below.</p>{% endif %}
+  <form method="post" novalidate>
+    <label for="claimant_name">Claimed by (full name) <span aria-hidden="true">*</span></label>
+    <input id="claimant_name" name="claimant_name" value="{{ form.get('claimant_name', '') }}" required>
+    {% if errors.claimant_name %}<p class="field-error" id="error-claimant_name">{{ errors.claimant_name }}</p>{% endif %}
+    <label for="release_date">Release date <span aria-hidden="true">*</span></label>
+    <input id="release_date" name="release_date" type="date" value="{{ form.get('release_date', '') }}" required>
+    {% if errors.release_date %}<p class="field-error" id="error-release_date">{{ errors.release_date }}</p>{% endif %}
+    <div class="actions">
+      <button type="submit" id="confirm-release">Mark as Released</button>
+      <a class="button secondary" href="{{ url_for('secretary_home') }}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

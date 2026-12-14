@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} | Barangay Certificate Request System{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1 id="error-title">Error {{ code }}</h1>
+  <p>{{ message }}</p>
+  <a class="button" href="{{ url_for('index') }}">Go back</a>
+</section>
+{% endblock %}

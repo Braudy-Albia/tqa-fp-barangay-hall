@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Request and track barangay certificates for Barangay Babag, Lapu-Lapu City.">
+  <title>{% block title %}Barangay Certificate Request System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">Barangay Babag Certificate Requests</a>
+    {% if user %}
+    <nav aria-label="Main">
+      {% if user['role'] == 'resident' %}
+        <a href="{{ url_for('resident_home') }}" id="nav-my-requests">My Requests</a>
+        <a href="{{ url_for('new_request') }}" id="nav-new-request">New Request</a>
+      {% else %}
+        <a href="{{ url_for('secretary_home') }}" id="nav-all-requests">All Requests</a>
+      {% endif %}
+      <span class="who">{{ user['full_name'] }} ({{ 'Secretary' if user['role'] == 'secretary' else 'Resident' }})</span>
+      <a href="{{ url_for('logout') }}" id="logout">Log out</a>
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% with messages = get_flashed_messages() %}
+      {% for message in messages %}<p class="flash" role="status" id="flash">{{ message }}</p>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Demo system with fake data only. IT-TESTQUA31 Final Project.</footer>
+</body>
+</html>
