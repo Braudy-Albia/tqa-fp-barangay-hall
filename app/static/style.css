@@ -41,3 +41,4 @@ th { background: #e9f1ec; }
 .filters label { margin-top: 0; }
 .filter-buttons { display: flex; gap: 8px; flex: 0 0 auto !important; }
 footer { text-align: center; color: #4a5a52; font-size: .85rem; margin: 32px 0; }
+.nowrap { white-space: nowrap; }

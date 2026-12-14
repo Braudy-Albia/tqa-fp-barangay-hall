@@ -198,8 +198,11 @@ def secretary_home():
     doc_type = request.args.get("document_type", "")
     sql, params = "SELECT * FROM requests WHERE 1=1", []
     if q:
-        sql += " AND (reference_no = ? OR full_name LIKE ?)"
-        params += [q.upper(), f"%{q}%"]
+        # Escape LIKE wildcards so "%" and "_" are searched as plain text (DEF-04)
+        safe = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        # Partial reference numbers also match (DEF-03)
+        sql += " AND (reference_no LIKE ? ESCAPE '\\' OR full_name LIKE ? ESCAPE '\\')"
+        params += [f"%{safe.upper()}%", f"%{safe}%"]
     if status in STATUSES:
         sql += " AND status = ?"
         params.append(status)
@@ -215,6 +218,10 @@ def secretary_home():
 @login_required("secretary")
 def edit_request(request_id):
     row = get_request_or_404(request_id)
+    if row["status"] == "Released":
+        # A released certificate is final and cannot be changed (DEF-01)
+        flash(f"Request {row['reference_no']} is already Released and cannot be edited.")
+        return redirect(url_for("secretary_home"))
     form, errors = dict(row), {}
     if request.method == "POST":
         form = request.form.to_dict()
@@ -281,6 +288,10 @@ def release_request(request_id):
 @login_required("secretary")
 def delete_request(request_id):
     row = get_request_or_404(request_id)
+    if row["status"] == "Released":
+        # Keep the release record (DEF-02)
+        flash(f"Request {row['reference_no']} is already Released and cannot be deleted.")
+        return redirect(url_for("secretary_home"))
     conn = get_db()
     conn.execute("DELETE FROM requests WHERE id = ?", (request_id,))
     conn.commit()
