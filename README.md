@@ -7,7 +7,7 @@ IT-TESTQUA31 Final Project. A system for the Barangay Hall of Barangay Babag, La
 |Full name|GitHub username|Role|
 |-|-|-|
 |Christian Braudy G. Albia|Braudy-Albia|Test Lead, Developer, Automation Tester|
-|Joseph Vincent Dabatos|Jv Dabatos|Test Lead, Developer, Manual and Non-Functional Tester, Automation Tester|
+|Joseph Vincent Dabatos|Jv Dabatos|Manual and Non-Functional Tester,|
 
 ## How to run the app
 
